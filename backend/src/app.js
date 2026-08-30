@@ -3,6 +3,7 @@ import cookieParser from 'cookie-parser';
 import Authrouter from './routes/auth.router.js';
 import cors from 'cors'
 import morgan from 'morgan'
+import chatRouter from './routes/chat.router.js';
 
 const app = express();
 app.use(cookieParser())
@@ -15,5 +16,6 @@ app.use(cors({
     methods: ['GET', 'POST','PUT', 'DELETE']
 }))
 app.use('/auth/user', Authrouter)
+app.use("/ai/chat", chatRouter);
 
 export default app;

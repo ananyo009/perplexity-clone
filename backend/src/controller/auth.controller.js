@@ -8,16 +8,16 @@ import cookieParser from 'cookie-parser';
 export async function register(req, res) {
     const { username, email, password } = req.body;
 
-    const isUserExist = userModel.findOne({
+    const isUserExist = await userModel.findOne({
         $or: [
             { email },
             { username }
         ]
     })
 
-    if (!isUserExist) {
+    if (isUserExist) {
         return res.status(400).json({
-            message: "User with this email or username already exists",
+            message: ( isUserExist.username === username)? "User with this username exists ":"User with this email exists",
             success: false,
             err:"user already exists"
 
@@ -30,15 +30,12 @@ export async function register(req, res) {
         password
     })
 
-    
-    const token = jwt.sign(
-      {
-        id: user._id,
-        username: user.username,
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: "1d" },
-    );
+    const token = jwt.sign({
+        id:user._id,
+        email: user.email,
+        username: user.username
+    },process.env.JWT_SECRET)
+
 
     await sendEmail({
         to: email,
@@ -60,7 +57,6 @@ export async function register(req, res) {
             email: user.email,
             verified: user.verified
         },
-        token
     })
 }
 
@@ -110,7 +106,7 @@ export async function login(req, res) {
         })
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = await user.comparePassword(password);
 
     if (!isMatch) {
         return res.status(400).json({

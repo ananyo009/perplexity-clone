@@ -20,10 +20,9 @@ const registerValidation = [
     validate
 ]
 
-export default registerValidation
-
-export const loginValidation = [
-    body('email').isEmail().trim().withMessage("Invalid email address"),
-    body('password').isLength({min: 6 , max:12}).withMessage("Password must be at least 6 characters long"),
+export const loginValidator = [
+    body("email").isEmail().trim().withMessage("invalid email"),
     validate
 ]
+
+export default registerValidation

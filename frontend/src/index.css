@@ -1,0 +1,19 @@
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+html , body{
+    height: 100%;
+    width: 100%;
+    background-color:#0F172A;
+    background-repeat: no-repeat;
+}
+
+:root{
+  --primary:#2DD4BF;
+  --secondary:#233143;
+  --tertiary:#6366F1;
+  --neutral:#0F172A;
+  --input:#516072;
+}

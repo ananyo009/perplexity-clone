@@ -1,52 +1,49 @@
-import { useDispatch,useSelector } from "react-redux";
-import { setError, setLoading, setUser } from "../auth.slice";
-import { register, login, getme } from '../services/auth.api'
+import { useDispatch } from "react-redux";
+import { register, login, getme } from "../services/auth.api"
+import { setUser, setError, setLoading } from "../auth.slice";
 
 
-
-export default function useAuth() {
+export const useAuth = () => {
     const dispatch = useDispatch();
-    
-    async function handleRegister({ username, email, password }) {
+
+    async function handleregister({ username, email, password }) {
         try {
             dispatch(setLoading(true))
-            const data = await register({username,email,password})
-        } catch(error) {
-            dispatch(setError(error.response?.data?.message ??"Registration failed"))
-        }
-        finally {
-            dispatch(setLoading(false))
-        }
-    }
-
-    async function handleLogin({ email, password }) {
-        try {
-            dispatch(setLoading(true))
-            const data = await login({ email, password })
-            dispatch(setUser(data.user))
-        } catch (error) {
-            dispatch(setError(error.response?.data?.message ?? "login failed"))
-        }
-        finally {
-            dispatch(setLoading(false))
-        }
-    }
-
-    async function handlegetMe() {
-        try {
-          dispatch(setLoading(true));
-          const data = await getme();
-          dispatch(setUser(data.user));
-        } catch (error) {
-          dispatch(setError(error.response?.data?.message ?? "session not fetched"));
+            const response = await register({ username, email, password })
+        } catch (err) {
+            dispatch(setError(err.response?.data?.message || "registration failed"))
         } finally {
-          dispatch(setLoading(false));
+            dispatch(setLoading(false));
         }
     }
+
+    async function handlelogin({ email, password }) {
+        try {
+            dispatch(setLoading(true))
+            const response = await login({ email, password });
+            dispatch(setUser(response.user))
+        } catch (err) {
+            throw err
+        } finally {
+            dispatch(setLoading(false))
+        }
+    }
+
+    async function handlegetme() {
+        try {
+            dispatch(setLoading(true));
+            const response = await getme();
+            dispatch(setUser(response.user));
+        } catch (err) {
+            dispatch(setError(err.response?.data?.message || "login failed"));
+        } finally {
+            dispatch(setLoading(false));
+        }
+    }
+
 
     return {
-        handleLogin,
-        handleRegister,
-        handlegetMe
+        handlegetme,handlelogin,handleregister
     }
 }
+

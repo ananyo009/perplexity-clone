@@ -1,84 +1,93 @@
 import React from 'react'
-import { useState } from 'react'
-import { Link } from 'react-router'
-import { Navigate } from "react-router"
-import { useSelector } from 'react-redux'
+import { Eye } from "lucide-react";
+import { EyeOff } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router";
+import "../styles/register.scss"
+import { useForm } from "react-hook-form";
+import { useAuth } from "../hook/useAuth";
+import { useSelector, useDispatch } from "react-redux";
+import { setError } from "../auth.slice";
+import { Navigate } from 'react-router';
+
+
 
 const Register = () => {
-  const [email, setemail] = useState("");
-  const [password, setpassword] = useState("");
 
-  const { user, loading } = useSelector((state) => state.auth);
+  const user = useSelector((state) => state.auth.user)
+  const loading = useSelector((state)=>state.auth.loading)
 
-  function handleSubmit(e) {
-    e.preventDefault();
+  const [eye, seteye] = useState(false);
 
-    const payload = {
-      email,
-      password,
-    };
+  const { handleregister } = useAuth();
+  
+   const {
+      register,
+      handleSubmit,
+      formState: { errors },
+      reset
+  } = useForm();
 
-    console.log(payload);
+  
+  const submitdata = async (data) => {
+    await handleregister(data);
   }
+  
+  const error = useSelector((state) => state.auth.error)
 
-  if(user && !loading){
-    return <Navigate to="/" replace />
+  if (user && !loading) {
+    return <Navigate to="/" replace/>
   }
-
 
   return (
-    <div className="h-screen width-screen flex justify-center items-center bg-linear-to-br from-black to-blue-900 p-5">
-      <form
-        className="flex flex-col gap-5 justify-center bg-blue-900 px-15 py-20 rounded-md shadow-xl/20 max-sm:mx-8 max-sm:h-100 "
-        action=""
-        onSubmit={handleSubmit}
-      >
-        <h1 className="text-3xl font-semibold ">Register</h1>
-        <input
-          className="h-10 bg-white w-3xs px-5 py-2 rounded-md border-none outline-none"
-          type="text"
-          name=""
-          placeholder="enter your username"
-          onInput={(e) => {
-            setemail(e.target.value);
-          }}
-        />
-
-        <input
-          className="h-10 bg-white w-3xs px-5 py-2 rounded-md border-none outline-none"
-          type="email"
-          name=""
-          placeholder="enter your email"
-          onInput={(e) => {
-            setemail(e.target.value);
-          }}
-        />
-        <input
-          className="h-10 bg-white w-3xs px-5 py-2 rounded-md border-none outline-none"
-          type="password"
-          name=""
-          id=""
-          placeholder="enter your password"
-          onInput={(e) => {
-            setpassword(e.target.value);
-          }}
-        />
-        <button
-          className="bg-black text-white py-2 rounded-sm active:scale-95 cursor-pointer"
-          type="submit"
-        >
-          Register
-        </button>
-        <p className="text-center text-gray-300">
-          Already have an accouont?
-          <Link
-            to="/login"
-            className="text-black no-underline hover:underline"
-          >
-            Login
-          </Link>
-        </p>
-      </form>
+    <div className="register-container">
+      <h1>Seekr</h1>
+      <h2>Join the Future</h2>
+      <h3>create an account to unlock advanced AI insights</h3>
+      <div className="form-container">
+        {error && <span className="error">{error}</span>}
+        <form onSubmit={handleSubmit(submitdata)}>
+          <label>Username</label>
+          <input
+            {...register("username", { required: true, maxLength: 8 })}
+            type="text"
+            placeholder="enter your name"
+          />
+          <label htmlFor="">Email address</label>
+          <input
+            {...register("email", { required: true })}
+            type="text"
+            placeholder="enter your email"
+          />
+          <label htmlFor="">Password</label>
+          <div className="password">
+            <input
+              {...register("password", {
+                required: true,
+                pattern: /^[A-Za-z]+$/i,
+              })}
+              type={eye ? "text" : "password"}
+              placeholder="enter your password"
+            />
+            <button
+              onClick={(e) => {
+                e.preventDefault();
+                seteye(!eye);
+              }}
+              id="eye"
+            >
+              {eye ? <Eye /> : <EyeOff />}
+            </button>
+          </div>
+          <button className="butt">Sign Up</button>
+          <p>
+            Don't have an account?{" "}
+            <Link className="link" to="/login">
+              Sign in
+            </Link>
+          </p>
+        </form>
+      </div>
     </div>
   );
 }

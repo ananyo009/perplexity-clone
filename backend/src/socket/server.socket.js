@@ -1,31 +1,25 @@
-
 import { Server } from "socket.io";
 
 let io;
 
-
-export function initSocket(httpServer) {
+export function socketInit(httpServer) {
     io = new Server(httpServer, {
         cors: {
-            origin: "http://localhost:5173",
-            credentials: true,
-            methods: ["GET", "POST"]
+            origin:"http://localhost:5173",
+            credentials: true
         }
     })
 
-    console.log("Socket.io is running")
+    console.log("socket.io server is running");
 
     io.on("connection", (socket) => {
-        console.log("a user connected", socket.id)
+        console.log("connection made" + socket.id);
     })
-    
 }
 
-export function getIO() {
+export function getIo() {
     if (!io) {
-        throw new Error("Socket.io not initialized")
+        throw new Error("socketio failed to initialized")
     }
-
     return io;
-
 }
