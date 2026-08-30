@@ -21,6 +21,10 @@ const chatSlice = createSlice({
     const { chatId, content, role } = action.payload
             state.chats[chatId].messages.push({content,role})
         },
+        addMessages: (state, action)=>{
+            const { chatId, messages } = action.payload
+            state.chats[chatId].messages.push(...messages);
+        },
         setChats: (state, action) => {
             state.chats = action.payload
         },
@@ -37,5 +41,5 @@ const chatSlice = createSlice({
     }
 })
 
-export const { setChats, setLoading, setError, setcurrentChatid, createNewchat, addnewMessage } = chatSlice.actions
+export const { setChats, setLoading, setError, setcurrentChatid, createNewchat, addnewMessage , addMessages } = chatSlice.actions
 export default chatSlice.reducer

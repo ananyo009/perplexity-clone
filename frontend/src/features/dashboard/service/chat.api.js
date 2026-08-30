@@ -10,7 +10,6 @@ export const SendMessage = async ({message,chatId}) => {
         message,
         chatId
     })
-    console.log(response.data)
 
     return response.data
 }
@@ -22,5 +21,6 @@ export const getChats = async () => {
 
 export const getMessages = async (chatId) => {
     const response = await api.get(`/${chatId}/getmessages`);
+    // console.log(response.data)
     return response.data;
 }

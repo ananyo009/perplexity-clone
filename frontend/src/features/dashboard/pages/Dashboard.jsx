@@ -1,9 +1,11 @@
 import React from 'react'
 import { useSelector } from 'react-redux'
+import ReactMarkdown from 'react-markdown'
 import { useChat } from '../hooks/useChat'
 import { useState, useEffect } from "react";
+import Loader from "../../components/pages/Loader"
 
-import { Menu, X, Home, Compass, Library, Settings } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 import "../styles/dashboard.scss"
 
@@ -17,7 +19,8 @@ const Dashboard = () => {
   // console.log(user);
 
   const chats = useSelector((state) => state.chat.chats)
-  const currentChatid = useSelector((state)=>state.chat.currentChatid)
+  const currentChatid = useSelector((state) => state.chat.currentChatid)
+  const loading = useSelector((state) => state.chat.isLoading);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   
@@ -27,10 +30,21 @@ const Dashboard = () => {
     await chat.handleSendMessage({ message: inputmsg, chatId: currentChatid }); // adjust to your actual send fn
             setinputmsg("");
   }
+
+  const openChat = async (chatId) => {
+    await chat.handlegetMessages(chatId)
+    console.log(chats);
+  }
   
   useEffect(() => {
     chat.initializeSocket()
+    chat.handlegetChats()
   }, [])
+
+  if (loading) {
+    return <Loader fullScreen color="#2DD4BF" />;
+  }
+  // console.log(chats)
 
   return (
     <div className="layout">
@@ -56,8 +70,12 @@ const Dashboard = () => {
         </div>
 
         <nav className="sidebar__nav">
-          <p>Chats</p>
-          <div className="chats"></div>
+        <h2>Chats</h2>
+          <div className="chats">
+            {Object.values(chats).map((chat, index) => {
+              return <button onClick={()=>{openChat(chat.id)}} key={index}>{chat.title}</button>;
+            })}
+          </div>
         </nav>
       </aside>
 
@@ -75,21 +93,20 @@ const Dashboard = () => {
         </div>
 
         <main className="content__scroll">
-          {
-            chats[currentChatid]?.messages.map((msg) => {
-              return (
-                <div  key={msg.id} className={msg.role == "user"?"user":"ai"}>
-                  <p>{msg.content}</p>
-                </div>
-              )
-            })
-          }
+          {chats[currentChatid]?.messages.map((msg) => {
+            return (
+              <div key={msg.id} className={msg.role === "user" ? "user" : "ai"}>
+                {msg.role === "ai" ? (
+                  <ReactMarkdown>{msg.content|| msg.message}</ReactMarkdown>
+                ) : (
+                  <p>{msg.content|| msg.message}</p>
+                )}
+              </div>
+            );
+          })}
         </main>
 
-        <form
-          className="chat-input"
-          onSubmit={submitData}
-        >
+        <form className="chat-input" onSubmit={submitData}>
           <input
             type="text"
             className="chat-input__field"
@@ -103,7 +120,7 @@ const Dashboard = () => {
         </form>
       </div>
     </div>
-);
+  );
 }
 
 export default Dashboard
