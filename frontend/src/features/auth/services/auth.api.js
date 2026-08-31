@@ -36,3 +36,12 @@ export const getme = async () => {
         throw err;
     }
 }
+
+export const logout = async () => {
+    try {
+        const response = await api.get("/logout");
+        return response.data
+    } catch (err) {
+        throw err;
+    }
+}

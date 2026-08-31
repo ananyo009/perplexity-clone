@@ -1,6 +1,7 @@
 import { useDispatch } from "react-redux";
-import { register, login, getme } from "../services/auth.api"
+import { register, login, getme, logout } from "../services/auth.api"
 import { setUser, setError, setLoading } from "../auth.slice";
+
 
 
 export const useAuth = () => {
@@ -35,15 +36,27 @@ export const useAuth = () => {
             const response = await getme();
             dispatch(setUser(response.user));
         } catch (err) {
-            dispatch(setError(err.response?.data?.message || "login failed"));
+            dispatch(setError(err.response?.data?.message || ""));
         } finally {
             dispatch(setLoading(false));
         }
     }
 
+    async function handlelogout() {
+        try {
+            dispatch(setLoading(true));
+            const response = await logout();
+            dispatch(setUser(null))
+        } catch (err) {
+            dispatch(setError(err.response?.data?.message || ""))
+        } finally {
+            dispatch(setLoading(false))
+        }
+    }
+
 
     return {
-        handlegetme,handlelogin,handleregister
+        handlegetme,handlelogin,handleregister, handlelogout
     }
 }
 

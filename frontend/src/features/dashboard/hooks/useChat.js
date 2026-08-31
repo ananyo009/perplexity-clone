@@ -64,20 +64,22 @@ export const useChat = () => {
 
     }
     
-    async function handlegetMessages(chatId) {
-        dispatch(setLoading(true))
+    async function handlegetMessages(chatId,chats) {
+      dispatch(setLoading(true))
+      if (chats[chatId]?.messages.length === 0) {
         const response = await getMessages(chatId);
         const { messages } = response;
         const formatedmsg = messages.map((msg) => (
-        {
+          {
             message: msg.content,
             role: msg.role
-        }
-    ))
+          }
+        ))
         dispatch(addMessages({
-            chatId:chatId,
-            messages:formatedmsg
+          chatId: chatId,
+          messages: formatedmsg
         }))
+      }
         dispatch(setcurrentChatid(chatId))
         dispatch(setLoading(false))
     }

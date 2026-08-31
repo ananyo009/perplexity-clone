@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import userModel from '../model/user.model.js';
 import sendEmail from '../services/email.services.js';
 import cookieParser from 'cookie-parser';
+import redis from "../config/cache.js"
 
 
 export async function register(req, res) {
@@ -59,6 +60,7 @@ export async function register(req, res) {
         },
     })
 }
+
 
 export async function verifyemail(req, res) {
     const { token } = req.query;
@@ -172,5 +174,28 @@ export async function getME(req, res) {
         success: true,
         user
     })
+}
 
+export async function logout(req, res) {
+    const token = req.cookies?.token
+
+    if (!token) {
+        return res.status(404).json({
+            message:"no token found"
+        })
+    }
+
+    res.clearCookie('token');
+
+    if (token && redis.status === "ready") {
+      try {
+        await redis.set(token, Date.now().toString(), "EX", 60 * 60);
+      } catch (error) {
+        console.log("Redis logout skipped:", error.message);
+      }
+    }
+
+     return res.status(201).json({
+       message: "logged out successfully",
+     });
 }

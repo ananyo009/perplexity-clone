@@ -1,45 +1,63 @@
 import React from 'react'
-import { useSelector } from 'react-redux'
+import { useSelector} from 'react-redux'
 import ReactMarkdown from 'react-markdown'
 import { useChat } from '../hooks/useChat'
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Loader from "../../components/pages/Loader"
+import remarkGfm from "remark-gfm"
+import { useAuth } from '../../auth/hook/useAuth';
 
 import { Menu, X } from "lucide-react";
 
 import "../styles/dashboard.scss"
 
 
-
-
 const Dashboard = () => {
+  const { handlelogout } = useAuth();
   const chat = useChat();
   const [inputmsg, setinputmsg] = useState("");
-    const user = useSelector((state)=>state.auth.user)
+  const user = useSelector((state) => state.auth.user);
   // console.log(user);
 
-  const chats = useSelector((state) => state.chat.chats)
-  const currentChatid = useSelector((state) => state.chat.currentChatid)
+  const chats = useSelector((state) => state.chat.chats);
+  const currentChatid = useSelector((state) => state.chat.currentChatid);
   const loading = useSelector((state) => state.chat.isLoading);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  
-  const submitData = async (e) => {
-            e.preventDefault();
-            if (!inputmsg.trim()) return;
-    await chat.handleSendMessage({ message: inputmsg, chatId: currentChatid }); // adjust to your actual send fn
-            setinputmsg("");
+
+  const messagesEndRef = useRef(null); // 👈 marks the bottom of the message list
+
+  const logoutuser = async () => {
+    await handlelogout();
   }
 
+  const submitData = async (e) => {
+    e.preventDefault();
+    if (!inputmsg.trim()) return;
+    await chat.handleSendMessage({ message: inputmsg, chatId: currentChatid }); // adjust to your actual send fn
+    setinputmsg("");
+  };
+
   const openChat = async (chatId) => {
-    await chat.handlegetMessages(chatId)
-    console.log(chats);
-  }
-  
+    await chat.handlegetMessages(chatId, chats);
+  };
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
   useEffect(() => {
-    chat.initializeSocket()
-    chat.handlegetChats()
-  }, [])
+    scrollToBottom();
+  }, [chats[currentChatid]?.messages, currentChatid]);
+
+  useEffect(() => {
+    chat.initializeSocket();
+    chat.handlegetChats();
+  }, []);
+
+  const reload = () => {
+    window.location.reload();
+  };
 
   if (loading) {
     return <Loader fullScreen color="#2DD4BF" />;
@@ -70,12 +88,29 @@ const Dashboard = () => {
         </div>
 
         <nav className="sidebar__nav">
-        <h2>Chats</h2>
+            <h2>user: {user.username}</h2>
+          <div className="newchat">
+            <button onClick={reload} className="create">
+              Create NewChat
+            </button>
+          </div>
+          <h2>Chats</h2>
           <div className="chats">
             {Object.values(chats).map((chat, index) => {
-              return <button onClick={()=>{openChat(chat.id)}} key={index}>{chat.title}</button>;
+              return (
+                <button
+                  onClick={() => {
+                    openChat(chat.id);
+                    setSidebarOpen(false);
+                  }}
+                  key={index}
+                >
+                  {chat.title}
+                </button>
+              );
             })}
           </div>
+          <button onClick={logoutuser} className='logout'>logout</button>
         </nav>
       </aside>
 
@@ -97,13 +132,14 @@ const Dashboard = () => {
             return (
               <div key={msg.id} className={msg.role === "user" ? "user" : "ai"}>
                 {msg.role === "ai" ? (
-                  <ReactMarkdown>{msg.content|| msg.message}</ReactMarkdown>
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{msg.content || msg.message}</ReactMarkdown>
                 ) : (
-                  <p>{msg.content|| msg.message}</p>
+                  <p>{msg.content || msg.message}</p>
                 )}
               </div>
             );
           })}
+          <div ref={messagesEndRef} />
         </main>
 
         <form className="chat-input" onSubmit={submitData}>

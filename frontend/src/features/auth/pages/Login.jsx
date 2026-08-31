@@ -38,7 +38,7 @@ const Login = () => {
       reset();
       navigate("/");
     } catch (err) {
-       dispatch(setError(err.response?.data?.message || "login failed"));
+       dispatch(setError(err.response?.data?.message || ""));
     }
   }
 

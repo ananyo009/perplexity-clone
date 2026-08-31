@@ -1,6 +1,9 @@
 import jwt from 'jsonwebtoken';
+import redis from '../config/cache.js';
 
-export default function authMiddleware(req, res, next) {
+
+
+export default async function authMiddleware(req, res, next) {
     const token = req.cookies.token;
 
     if (!token) {
@@ -8,6 +11,14 @@ export default function authMiddleware(req, res, next) {
             message: "Unauthorized",
             success: false,
             err: "No token provided"
+        })
+    }
+
+   const istokenBlacklisted = await redis.get(token)
+
+    if (istokenBlacklisted) {
+        return res.status(401).json({
+            message:"token is blacklisted"
         })
     }
 

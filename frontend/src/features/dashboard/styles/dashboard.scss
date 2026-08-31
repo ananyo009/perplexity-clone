@@ -88,11 +88,29 @@ $bp-lg: 1024px;
   height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 10px;
   padding: 12px;
+  .newchat{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    .create{
+      padding: 3px 6px;
+      font-size: 1.2rem;
+      background-color: var(--primary);
+      color: var(--secondary);
+      border: none;
+      outline: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    &:active{
+     transform: scale(0.96);
+    }
+  }
   .chats{
     width: 100%;
-    height: 400px;
+    height: 300px;
     display: flex;
     flex-direction: column;
     overflow-y: scroll;
@@ -110,6 +128,20 @@ $bp-lg: 1024px;
       border-radius: 5px;
     }
   }
+   .logout{
+      width: fit-content;
+      padding:5px 50px;
+      border: none;
+      outline: none;
+      background-color: rgb(147, 4, 4);
+      color:white;
+      align-self: center;
+      margin-top: auto;
+      cursor: pointer;
+      &:active{
+        transform: scale(0.96);
+      }
+    } 
 }
 
 .nav-item {
@@ -184,6 +216,9 @@ $bp-lg: 1024px;
   overflow-y: auto;
   padding: 24px;
   gap:20px;
+  &::-webkit-scrollbar{
+    display: none;
+  }
 }
 
 // ---------------------------------------------
@@ -292,8 +327,8 @@ $bp-lg: 1024px;
   padding: 3px 20px;
   align-self: flex-start;
   width: 100%;
-  background-color:var(--primary);
-  color:var(--secondary);
+  // background-color:var(--primary);
+  color:var(--primary);
   border-radius: 5px;
   p{
   font-size: 1rem;
